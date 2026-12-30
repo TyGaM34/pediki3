@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приморск RP | PMSK RP — BeamNG.drive</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #0a0a12;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===== ГРАДИЕНТНЫЙ ФОН ===== */
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a0a2e 25%, #0d1b3a 50%, #1a0a2e 75%, #0a0a12 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Светящиеся пятна */
+        .glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .glow-1 {
+            width: 600px;
+            height: 600px;
+            background: rgba(138, 43, 226, 0.35);
+            top: -200px;
+            left: -150px;
+            animation: floatGlow 12s ease-in-out infinite;
+        }
+
+        .glow-2 {
+            width: 500px;
+            height: 500px;
+            background: rgba(0, 150, 255, 0.25);
+            bottom: -150px;
+            right: -100px;
+            animation: floatGlow 15s ease-in-out infinite reverse;
+        }
+
+        .glow-3 {
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 0, 150, 0.2);
+            top: 40%;
+            left: 50%;
+            animation: floatGlow 18s ease-in-out infinite;
+        }
+
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, -40px) scale(1.15); }
+        }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 18px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 18, 0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #b26bff, #4da6ff, #ff6bcb, #b26bff);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoShift 5s linear infinite;
+            cursor: pointer;
+        }
+
+        @keyframes logoShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #b26bff, #4da6ff);
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* ===== ГЛАВНЫЙ ЭКРАН ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+            perspective: 1200px;
+        }
+
+        /* 3D КУБЫ */
+        .cube-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .cube {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            transform-style: preserve-3d;
+            animation: rotateCube 12s linear infinite;
+            opacity: 0.6;
+        }
+
+        .cube .side {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 1px solid rgba(178, 107, 255, 0.5);
+            background: rgba(138, 43, 226, 0.08);
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.2) inset;
+        }
+
+        .cube .front  { transform: translateZ(40px); }
+        .cube .back   { transform: rotateY(180deg) translateZ(40px); }
+        .cube .right  { transform: rotateY(90deg) translateZ(40px); }
+        .cube .left   { transform: rotateY(-90deg) translateZ(40px); }
+        .cube .top    { transform: rotateX(90deg) translateZ(40px); }
+        .cube .bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+        @keyframes rotateCube {
+            0% { transform: rotateX(0) rotateY(0) rotateZ(0); }
+            100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+        }
+
+        .cube1 { top: 15%; left: 8%; animation-duration: 14s; }
+        .cube2 { top: 25%; right: 10%; width: 60px; height: 60px; animation-duration: 18s; animation-direction: reverse; }
+        .cube2 .side { width: 60px; height: 60px; }
+        .cube2 .front  { transform: translateZ(30px); }
+        .cube2 .back   { transform: rotateY(180deg) translateZ(30px); }
+        .cube2 .right  { transform: rotateY(90deg) translateZ(30px); }
+        .cube2 .left   { transform: rotateY(-90deg) translateZ(30px); }
+        .cube2 .top    { transform: rotateX(90deg) translateZ(30px); }
+        .cube2 .bottom { transform: rotateX(-90deg) translateZ(30px); }
+        .cube3 { bottom: 20%; left: 15%; width: 100px; height: 100px; animation-duration: 20s; opacity: 0.4; }
+        .cube3 .side { width: 100px; height: 100px; }
+        .cube3 .front  { transform: translateZ(50px); }
+        .cube3 .back   { transform: rotateY(180deg) translateZ(50px); }
+        .cube3 .right  { transform: rotateY(90deg) translateZ(50px); }
+        .cube3 .left   { transform: rotateY(-90deg) translateZ(50px); }
+        .cube3 .top    { transform: rotateX(90deg) translateZ(50px); }
+        .cube3 .bottom { transform: rotateX(-90deg) translateZ(50px); }
+        .cube4 { bottom: 30%; right: 12%; animation-duration: 16s; animation-direction: reverse; }
+        .cube5 { top: 50%; left: 45%; width: 50px; height: 50px; animation-duration: 22s; opacity: 0.35; }
+        .cube5 .side { width: 50px; height: 50px; }
+        .cube5 .front  { transform: translateZ(25px); }
+        .cube5 .back   { transform: rotateY(180deg) translateZ(25px); }
+        .cube5 .right  { transform: rotateY(90deg) translateZ(25px); }
+        .cube5 .left   { transform: rotateY(-90deg) translateZ(25px); }
+        .cube5 .top    { transform: rotateX(90deg) translateZ(25px); }
+        .cube5 .bottom { transform: rotateX(-90deg) translateZ(25px); }
+
+        /* 3D КОЛЬЦА */
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: linear-gradient(90deg, #b26bff, #4da6ff, #ff6bcb) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        .ring1 {
+            width: 500px; height: 500px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotateX(70deg);
+            animation: spinRing 20s linear infinite;
+        }
+
+        .ring2 {
+            width: 700px; height: 700px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotateX(70deg) rotateZ(30deg);
+            animation: spinRing 30s linear infinite reverse;
+            opacity: 0.2;
+        }
+
+        @keyframes spinRing {
+            0% { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(0deg); }
+            100% { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            transform-style: preserve-3d;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 50px;
+            background: rgba(178, 107, 255, 0.15);
+            border: 1px solid rgba(178, 107, 255, 0.4);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #d4b3ff;
+            margin-bottom: 30px;
+            animation: pulseBadge 2.5s ease-in-out infinite;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(178, 107, 255, 0.3); }
+            50% { box-shadow: 0 0 25px 5px rgba(178, 107, 255, 0.15); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 8vw, 6.5rem);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 60px rgba(138, 43, 226, 0.5);
+            animation: heroFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes heroFloat {
+            0%, 100% { transform: translateY(0) rotateX(0); }
+            50% { transform: translateY(-12px) rotateX(2deg); }
+        }
+
+        .hero h1 .grad-text {
+            background: linear-gradient(135deg, #b26bff 0%, #4da6ff 30%, #ff6bcb 60%, #b26bff 100%);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textGradient 6s ease infinite;
+        }
+
+        @keyframes textGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-sub {
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            color: rgba(255, 255, 255, 0.65);
+            max-width: 650px;
+            margin: 0 auto 45px;
+            line-height: 1.7;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* КНОПКИ */
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            transform-style: preserve-3d;
+        }
+
+        .btn {
+            position: relative;
+            padding: 16px 42px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            border: none;
+            overflow: hidden;
+        }
+
+        .btn-discord {
+            background: linear-gradient(135deg, #5865F2, #7c3aed, #5865F2);
+            background-size: 200% 200%;
+            color: #fff;
+            box-shadow: 0 8px 35px rgba(88, 101, 242, 0.45);
+            animation: btnGlow 3s ease infinite;
+        }
+
+        @keyframes btnGlow {
+            0%, 100% { background-position: 0% 50%; box-shadow: 0 8px 35px rgba(88, 101, 242, 0.45); }
+            50% { background-position: 100% 50%; box-shadow: 0 8px 55px rgba(124, 58, 237, 0.65); }
+        }
+
+        .btn-discord:hover {
+            transform: translateY(-5px) rotateX(5deg) scale(1.05);
+            box-shadow: 0 15px 60px rgba(88, 101, 242, 0.7);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-5px) rotateX(5deg) scale(1.05);
+            box-shadow: 0 12px 40px rgba(255, 255, 255, 0.1);
+        }
+
+        /* ===== БЛОК РЕКЛАМЫ ===== */
+        .ad-block {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ad-label {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .ad-text {
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #b26bff, #4da6ff, #ff6bcb);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textGradient 6s ease infinite;
+        }
+
+        .ad-text a {
+            text-decoration: none;
+            color: inherit;
+            transition: 0.3s;
+        }
+
+        .ad-text a:hover {
+            filter: brightness(1.3);
+        }
+
+        /* СКРОЛЛ-ИНДИКАТОР */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            animation: bounceScroll 2s ease-in-out infinite;
+        }
+
+        .scroll-indicator i {
+            font-size: 1.2rem;
+        }
+
+        @keyframes bounceScroll {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* ===== СЕКЦИИ ===== */
+        section {
+            padding: 110px 8% 90px;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+
+        .section-title h2 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fff 0%, #b26bff 50%, #4da6ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-title p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.1rem;
+            max-width: 550px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .section-title .line {
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #b26bff, #4da6ff);
+            border-radius: 4px;
+            margin: 20px auto 0;
+        }
+
+        /* ===== КАРТОЧКИ С 3D ЭФФЕКТОМ ===== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            perspective: 1500px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 45px 35px;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            backdrop-filter: blur(12px);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(178, 107, 255, 0.08), transparent);
+            transition: 0.6s;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-12px) rotateX(5deg) rotateY(-3deg) scale(1.02);
+            border-color: rgba(178, 107, 255, 0.4);
+            box-shadow: 0 25px 70px rgba(138, 43, 226, 0.25),
+                        0 0 40px rgba(178, 107, 255, 0.08) inset;
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 25px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            background: linear-gradient(135deg, rgba(178, 107, 255, 0.2), rgba(77, 166, 255, 0.2));
+            border: 1px solid rgba(178, 107, 255, 0.3);
+            color: #b26bff;
+            transition: 0.4s;
+            transform-style: preserve-3d;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: translateZ(30px) rotateY(10deg);
+            box-shadow: 0 0 35px rgba(178, 107, 255, 0.4);
+        }
+
+        .feature-card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.55);
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        /* ===== ГАЛЕРЕЯ ===== */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+            perspective: 1500px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden;
+            aspect-ratio: 4 / 5;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            background: #12121e;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease, filter 0.6s ease;
+            display: block;
+        }
+
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10, 10, 18, 0.85) 0%, rgba(10, 10, 18, 0.1) 45%, transparent 70%);
+            opacity: 0.85;
+            transition: 0.5s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px) rotateX(5deg) rotateY(-4deg) scale(1.03);
+            border-color: rgba(178, 107, 255, 0.5);
+            box-shadow: 0 25px 70px rgba(138, 43, 226, 0.35),
+                        0 0 40px rgba(178, 107, 255, 0.12);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.12);
+            filter: brightness(1.05) saturate(1.15);
+        }
+
+        .gallery-item:hover::after {
+            opacity: 0.6;
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 22px 20px;
+            z-index: 2;
+            transform: translateZ(40px);
+        }
+
+        .gallery-caption h4 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, #fff, #d4b3ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gallery-caption span {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.55);
+            letter-spacing: 1px;
+        }
+
+        .gallery-item .heart {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 10, 18, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ff6bcb;
+            font-size: 1rem;
+            z-index: 3;
+            opacity: 0;
+            transform: translateZ(50px) scale(0.6);
+            transition: 0.4s;
+            backdrop-filter: blur(8px);
+        }
+
+        .gallery-item:hover .heart {
+            opacity: 1;
+            transform: translateZ(50px) scale(1);
+        }
+
+        /* ===== CTA СЕКЦИЯ ===== */
+        .cta-section {
+            text-align: center;
+            padding: 100px 8%;
+            position: relative;
+        }
+
+        .cta-box {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 70px 50px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.15), rgba(0, 150, 255, 0.1));
+            border: 1px solid rgba(178, 107, 255, 0.25);
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            transition: 0.5s;
+            transform-style: preserve-3d;
+        }
+
+        .cta-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(178, 107, 255, 0.1), transparent, rgba(77, 166, 255, 0.1), transparent);
+            animation: rotateConic 8s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotateConic {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .cta-box:hover {
+            transform: translateY(-8px) rotateX(3deg);
+            box-shadow: 0 30px 80px rgba(138, 43, 226, 0.3);
+            border-color: rgba(178, 107, 255, 0.5);
+        }
+
+        .cta-box h2 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .cta-box p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+
+        /* ===== ФУТЕР ===== */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        footer a {
+            color: #b26bff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        footer a:hover {
+            color: #4da6ff;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 25px;
+            }
+
+            .nav-links {
+                gap: 18px;
+            }
+
+            .nav-links a {
+                font-size: 0.85rem;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .btn {
+                padding: 14px 30px;
+                font-size: 0.95rem;
+            }
+
+            section {
+                padding: 80px 5% 60px;
+            }
+
+            .cta-box {
+                padding: 45px 25px;
+            }
+
+            .cube1, .cube2, .cube3, .cube4, .cube5 {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фон -->
+    <div class="gradient-bg"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+
+    <!-- Навигация -->
+    <nav>
+        <div class="logo">PMSK RP</div>
+        <ul class="nav-links">
+            <li><a href="#about">О сервере</a></li>
+            <li><a href="#features">Особенности</a></li>
+            <li><a href="#gallery">Галерея</a></li>
+            <li><a href="#join">Как начать</a></li>
+            <li><a href="https://discord.gg/esgztC3dJE" target="_blank">Discord</a></li>
+        </ul>
+    </nav>
+
+    <!-- Главный экран -->
+    <section class="hero" id="about">
+        <div class="cube-container">
+            <div class="cube cube1">
+                <div class="side front"></div>
+                <div class="side back"></div>
+                <div class="side right"></div>
+                <div class="side left"></div>
+                <div class="side top"></div>
+                <div class="side bottom"></div>
+            </div>
+            <div class="cube cube2">
+                <div class="side front"></div>
+                <div class="side back"></div>
+                <div class="side right"></div>
+                <div class="side left"></div>
+                <div class="side top"></div>
+                <div class="side bottom"></div>
+            </div>
+            <div class="cube cube3">
+                <div class="side front"></div>
+                <div class="side back"></div>
+                <div class="side right"></div>
+                <div class="side left"></div>
+                <div class="side top"></div>
+                <div class="side bottom"></div>
+            </div>
+            <div class="cube cube4">
+                <div class="side front"></div>
+                <div class="side back"></div>
+                <div class="side right"></div>
+                <div class="side left"></div>
+                <div class="side top"></div>
+                <div class="side bottom"></div>
+            </div>
+            <div class="cube cube5">
+                <div class="side front"></div>
+                <div class="side back"></div>
+                <div class="side right"></div>
+                <div class="side left"></div>
+                <div class="side top"></div>
+                <div class="side bottom"></div>
+            </div>
+            <div class="ring ring1"></div>
+            <div class="ring ring2"></div>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-car"></i> BeamNG.drive RP
+            </div>
+            <h1>
+                <span class="grad-text">Приморск RP</span><br>
+                PMSK RP
+            </h1>
+            <p class="hero-sub">
+                Погрузись в реалистичный мир ролевой игры на BeamNG.drive. 
+                Уникальные сценарии, дружное сообщество и незабываемые эмоции ждут тебя!
+            </p>
+            <div class="hero-buttons">
+                <a href="https://discord.gg/esgztC3dJE" target="_blank" class="btn btn-discord">
+                    <i class="fab fa-discord"></i> Присоединиться к Discord
+                </a>
+                <a href="#features" class="btn btn-secondary">
+                    <i class="fas fa-info-circle"></i> Узнать больше
+                </a>
+            </div>
+
+            <!-- Рекламный блок -->
+            <div class="ad-block">
+                <span class="ad-label">Реклама</span>
+                <span class="ad-text">
+                    <a href="https://discord.gg/pedik" target="_blank">
+                        <i class="fab fa-discord"></i> Дискорд канал Педики — самый дружелюбный сервер!
+                    </a>
+                </span>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>Листай вниз</span>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- Особенности -->
+    <section id="features">
+        <div class="section-title">
+            <h2>Почему именно мы?</h2>
+            <p>Уникальные преимущества нашего сервера, которые выделяют нас среди других</p>
+            <div class="line"></div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-road"></i>
+                </div>
+                <h3>Реалистичный RP</h3>
+                <p>Полное погружение в ролевую игру с соблюдением правил дорожного движения, работой, бизнесом и взаимодействием между игроками.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Дружное сообщество</h3>
+                <p>Активные игроки, отзывчивая администрация и постоянные ивенты. Здесь каждый найдёт себе друзей и единомышленников.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-wrench"></i>
+                </div>
+                <h3>Уникальные моды</h3>
+                <p>Собственная сборка модов, кастомные автомобили, локации и скрипты, которых вы не найдёте на других серверах.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Стабильность и защита</h3>
+                <p>Мощный сервер, защита от читеров и DDoS-атак. Играй без лагов и переживаний о несправедливости.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-car-side"></i>
+                </div>
+                <h3>Автопарк мечты</h3>
+                <p>Огромный выбор автомобилей, тюнинг, кастомизация и редкие машины, доступные только у нас на сервере.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>Поддержка 24/7</h3>
+                <p>Администрация всегда на связи в Discord. Быстро решим любой вопрос и поможем новичкам освоиться на сервере.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Галерея из BeamNG -->
+    <section id="gallery">
+        <div class="section-title">
+            <h2>Галерея</h2>
+            <p>Красотки из мира BeamNG.drive, которые украшают наш сервер</p>
+            <div class="line"></div>
+        </div>
+
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <div class="heart"><i class="fas fa-heart"></i></div>
+                <img src="https://iimg.su/i/GueKwQ" alt="TyGaM34">
+                <div class="gallery-caption">
+                    <h4>TyGaM34</h4>
+                    <span>Основатель Проекта</span>
+                </div>
+            </div>
+
+            <div class="gallery-item">
+                <div class="heart"><i class="fas fa-heart"></i></div>
+                <img src="https://iimg.su/i/Z1L7Mv" alt="Zertikov">
+                <div class="gallery-caption">
+                    <h4>Zertikov</h4>
+                    <span>Владелец</span>
+                </div>
+            </div>
+
+            <div class="gallery-item">
+                <div class="heart"><i class="fas fa-heart"></i></div>
+                <img src="https://iimg.su/i/aFuTzZ" alt="Mordovsky (morda)">
+                <div class="gallery-caption">
+                    <h4>Mordovsky (morda)</h4>
+                    <span>Администратор (Владелец)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="join">
+        <div class="cta-box">
+            <h2>Готов начать играть?</h2>
+            <p>Присоединяйся к нашему Discord-каналу, чтобы узнать IP сервера, скачать сборку и начать своё приключение в Приморск RP!</p>
+            <a href="https://discord.gg/esgztC3dJE" target="_blank" class="btn btn-discord">
+                <i class="fab fa-discord"></i> Вступить в Discord
+            </a>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <p>© 2025 Приморск RP | PMSK RP — BeamNG.drive.
+            <a href="https://tygam34.github.io/pediki2" target="_blank">Все права защищены</a>.
+            <a href="https://discord.gg/esgztC3dJE" target="_blank">Discord</a>
+        </p>
+    </footer>
+
+    <script>
+        // Плавное появление карточек при скролле
+        const cards = document.querySelectorAll('.feature-card, .gallery-item');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, index * 80);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        cards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(40px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            observer.observe(card);
+        });
+
+        // Параллакс для 3D кубов при движении мыши
+        document.addEventListener('mousemove', (e) => {
+            const cubes = document.querySelectorAll('.cube');
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            cubes.forEach((cube, i) => {
+                const factor = (i + 1) * 0.5;
+                cube.style.marginLeft = (x * factor * 0.3) + 'px';
+                cube.style.marginTop = (y * factor * 0.3) + 'px';
+            });
+        });
+    </script>
+</body>
+</html>
